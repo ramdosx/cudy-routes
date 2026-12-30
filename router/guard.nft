@@ -1,0 +1,9 @@
+# Loaded by fw4 independently of the Nikki service. Only locally proxied traffic may leave the LAN.
+chain travel_forward {
+ type filter hook forward priority -9; policy accept;
+ iifname "br-lan" oifname != "br-lan" counter drop
+}
+chain travel_input {
+ type filter hook input priority -9; policy accept;
+ iifname "br-lan" meta l4proto { tcp, udp } th dport { 53, 5353 } fib daddr type local counter drop
+}

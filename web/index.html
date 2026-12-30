@@ -1,0 +1,113 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; connect-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Маршруты</title>
+<meta name="apple-mobile-web-app-title" content="Маршруты">
+<link rel="canonical" href="https://192.168.200.1/routes/">
+<link rel="stylesheet" href="style.css?v=10"><script defer src="app.js?v=10"></script></head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path fill="#087b70" d="M9 0h14q9 0 9 9v14q0 9-9 9H9q-9 0-9-9V9Q0 0 9 0Z"/><path fill="none" stroke="white" stroke-width="2.1" d="M11 10h9a3 3 0 0 1 0 6h-8a3 3 0 0 0 0 6h8"/><circle cx="10" cy="10" r="3" fill="#96f6cf"/><circle cx="22" cy="22" r="3" fill="#96f6cf"/></svg>Маршруты</div>
+<nav id="sections" aria-label="Разделы" hidden><button id="devicePage" aria-pressed="true">Устройства</button><button id="sharedPage" aria-pressed="false">Общие правила</button><button id="profilePage" aria-haspopup="dialog">Профили</button></nav>
+<a href="/supacudy/" class="right">Роутер ↗</a><button id="more" class="icon" hidden aria-label="Сведения и выход" title="Сведения и выход">•••</button></div></header>
+<main class="wrap">
+<section id="login" hidden><h1>Вход в «Маршруты»</h1><p>Пароль администратора Cudy</p><form id="sign"><input name="username" hidden autocomplete="username" value="root"><input type="password" id="password" aria-label="Пароль администратора" required autocomplete="current-password"><button class="primary">Войти</button></form><div id="loginError" role="alert"></div></section>
+<p role="status" id="loading">Подключение к Cudy…</p>
+<div id="panel" hidden>
+<div id="warning" hidden></div>
+<div class="layout" id="deviceLayout">
+<aside><div class="row side"><h2 id="onlineCount">В сети</h2><button class="icon right" id="refresh" title="Обновить устройства" aria-label="Обновить устройства">↻</button></div>
+<div id="devices"></div>
+</aside>
+<article id="deviceCard">
+<div class="intro row"><div class="current"><div class="row"><h1 id="name"></h1><span id="address"></span><button id="rename" class="icon" title="Имя и адрес устройства" aria-label="Имя и адрес устройства">✎</button></div>
+<small id="active"></small></div>
+<div class="segments row" id="mode" role="group" aria-label="Режим устройства"><button id="byRules">По правилам</button><button id="vpn">Глобально</button><button id="direct">Напрямую</button></div></div>
+<div id="settings">
+<nav id="tabs" class="row"><button data-page="nodes">Серверы</button><button data-page="areas">Страны</button><button data-page="policy">Личные правила</button></nav>
+<section id="bypass" hidden>
+<svg viewBox="0 0 56 56" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="28" cy="28" r="22"/><ellipse cx="28" cy="28" rx="10" ry="22"/><path d="M6 28h44M11 15q17 6 34 0M11 41q17-6 34 0"/></svg>
+<h2>Интернет без VPN</h2><p>Весь трафик этого устройства идёт напрямую. Чтобы включить VPN, выбери «По правилам» или «Глобально».</p>
+</section>
+<section id="locationPane">
+<button id="autoEdit" type="button" aria-haspopup="dialog"><span><b>Автосмена сервера</b><small id="autoInfo"></small></span><span id="autoValue" class="right"></span><span class="arrow">›</span></button>
+<div class="toolbar row"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" aria-label="Поиск серверов" placeholder="Поиск"></label>
+<select id="sort" aria-label="Сортировка"><option value="order">По порядку</option><option value="quality">По качеству</option><option value="speed">По скорости</option><option value="delay">По пингу ↑</option><option value="reverse">По пингу ↓</option><option value="name">По имени</option></select>
+<button id="measure" title="Обновить пинг всех серверов" aria-label="Обновить пинг всех серверов"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Пинг</span></button>
+</div>
+<div id="qualityBar"><small id="qualityLine"></small><button id="checkList">Проверить список</button></div><div id="locations"></div>
+</section>
+<section id="rulesPane" hidden>
+<p id="policyHint"></p><div class="row sub"><button id="groupsButton">Группы</button><button id="sitesButton">Сайты</button></div>
+<div id="policy">
+
+<form id="newGroup" hidden>
+<select id="pickGroup" required aria-label="Группа для устройства"></select>
+<select id="pickVia" aria-label="Маршрут группы"></select>
+<button type="submit">Добавить</button>
+</form>
+<div id="rulePane"><input type="search" id="filter" placeholder="Найти сервис" aria-label="Найти сервис"><div id="categories"></div></div>
+</div>
+<div id="personal" hidden><p>Домен включает поддомены. Первое совпадение в списке имеет приоритет.</p>
+<form id="newRule"><input id="site" required placeholder="example.com" maxlength="253" aria-label="Домен"><select id="action" aria-label="Маршрут нового сайта"></select><button>Добавить</button></form><div id="rules"></div></div>
+</section>
+</div>
+<div id="footer" class="row" hidden><span id="explain"></span><button id="cancel" class="right">Отменить</button><button id="save" class="primary">Сохранить</button></div>
+</article>
+</div>
+<article id="sharedCard" hidden><div class="row commonHeading"><h1>Общие правила</h1><button id="refreshShared" class="icon right" aria-label="Обновить правила">↻</button></div></article>
+</div></main>
+<div id="toast" role="status" hidden></div>
+<dialog id="renameBox"><form id="renameForm"><h2>Устройство</h2><p id="facts"></p><label>Имя в «Маршрутах»<input id="nickname" maxlength="44" required></label><p id="renameError" role="alert" hidden></p><div class="row"><button type="button" id="closeName">Отмена</button><button class="primary right">Готово</button></div></form></dialog>
+<dialog id="autoBox" aria-labelledby="autoTitle">
+<div class="row"><h2 id="autoTitle">Автосмена сервера</h2><button id="autoCancel" class="icon right" aria-label="Закрыть настройку">×</button></div>
+<p id="autoWho"></p>
+<label class="row autoToggle"><strong>Включить для устройства</strong><input id="autoOn" type="checkbox" role="switch"></label>
+<div id="autoOptions">
+<div class="segments" id="autoModes"><button id="sameCountry">В одной стране</button><button id="smartCountry">Умный выбор</button></div>
+<p id="autoHelp"></p><div id="allowedCountries"></div>
+</div>
+<p class="infoText">После трёх плохих замеров проверим прямое соединение и запасные серверы. Смена возможна раз в 20 минут. Явные маршруты сервисов сохранятся.</p>
+<button class="primary" id="autoDone">Готово</button>
+</dialog>
+<dialog id="qualityBox" aria-labelledby="qualityTitle">
+<div class="row"><h2 id="qualityTitle"></h2><button class="icon right" id="qualityClose" aria-label="Закрыть замер">×</button></div>
+<div id="qualityDetails"></div><p class="infoText">Показаны замеры за 15 минут. При признаках замедления Cudy проверит прямой выход и при необходимости загрузит до 1 МиБ через VPN. Результат появится отдельной строкой.</p>
+<button id="qualityRun" class="primary">Проверить сейчас</button>
+</dialog>
+<dialog id="about"><div class="row"><h2>О подключении</h2><button id="closeAbout" class="icon right" aria-label="Закрыть">×</button></div>
+<p id="stats"></p><p id="subscription"></p><p id="ruleStatus"></p>
+<h3>Режим устройства</h3><p>«По правилам» проверяет личные сайты, личные группы, общие сайты и общие группы в этом порядке. Для остального трафика используется сервер устройства. «Глобально» направляет весь интернет-трафик через VPN без исключений. «Напрямую» отключает VPN. Новые устройства сразу работают по общим правилам.</p><h3>Устройства</h3><p>Подключи устройство по Wi-Fi или LAN и нажми ↻. При первом сохранении его адрес закрепится автоматически. Нажми на карандаш рядом с именем, чтобы посмотреть IP и MAC.</p>
+<h3>Ярлык на iPhone</h3><p>Открой эту страницу в Safari. Нажми «Поделиться» → «На экран „Домой“» → «Добавить».</p>
+<h3>Качество VPN</h3><p>Нажми на скорость или прочерк рядом с пингом. Cudy наблюдает за трафиком каждые 15 секунд. При стабильной связи короткий тест активного сервера проходит примерно раз в 10 минут, на внешнем Wi-Fi и USB — раз в 12 минут. При замедлении проверка повторяется раньше. На сервер без трафика плановые запросы не отправляются. После смены сети статистика собирается заново.</p><p>Глубокий тест до 1 МиБ запускается после признаков замедления и успешной проверки прямого подключения. На внешнем Wi-Fi и USB для него отведено до 4 МиБ из 16 МиБ в сутки на все замеры скорости. Бюджет не учитывает служебный трафик и сбрасывается при перезагрузке роутера.</p><p>«Автосмена сервера» настраивается отдельно для каждого устройства. В одной стране меняется только сервер. Умный выбор разрешает переход между отмеченными странами. Настройки вступают в силу после нажатия «Сохранить».</p><h3>Пинг</h3><p>Время ответа контрольного сайта через сервер. Зелёный — до 500 мс, оранжевый — до 1000 мс, красный — дольше. Знак ⚠ означает, что ответа нет. Нажми на значение, чтобы повторить замер.</p>
+<button id="out">Выйти</button></dialog><dialog id="profiles" aria-labelledby="profilesTitle">
+<div class="row"><h2 id="profilesTitle">Профили VPN</h2><button id="profileClose" class="icon right" aria-label="Закрыть профили">×</button></div>
+<div id="profileBody">
+<div id="profileList">
+<p>У каждого профиля свои серверы и правила. Имена устройств и IP общие.</p>
+<div id="profileRows"></div>
+<button id="newProfile" class="primary">Добавить профиль</button>
+<small>Раз в час Cudy обновляет только активную подписку. При ошибке остаётся последний сохранённый список серверов.</small>
+</div>
+<form id="profileAdd" autocomplete="off" hidden>
+<label id="profileNameRow">Название профиля<input id="profileName" maxlength="36" placeholder="Например, Резерв" autocomplete="off"></label>
+<label id="linkLabel">Ссылка на подписку<input id="profileLink" type="password" inputmode="url" placeholder="https://…" autocomplete="new-password" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="4096"></label>
+<div class="row qr"><button type="button" id="pickQr">Загрузить QR-код</button><button type="button" id="takeQr">Камера</button></div>
+<input hidden id="qrUpload" type="file" accept="image/*"><input hidden id="qrCamera" type="file" accept="image/*" capture="environment">
+<p id="importHint">Нужна HTTPS-ссылка для Clash/Mihomo или списка серверов. QR-код читается прямо в браузере. Проверь, кому принадлежит ссылка.</p>
+<div class="row"><button id="addBack" type="button">Назад</button><button id="checkProfile" class="primary right">Проверить</button></div>
+</form>
+<section id="profileReview" hidden>
+<h3 id="reviewName"></h3><p id="reviewStats"></p>
+<label id="profileModeRow">Настройки нового профиля<select id="profileMode"><option value="clean">Начать с базовых правил</option><option value="copy">Копировать текущие настройки</option></select></label>
+<p id="profileHint"></p>
+<label>Основной сервер<select id="profileMain"></select></label>
+<div id="profileMissing"></div>
+<p id="reviewAccess"></p>
+<small id="reviewNotes"></small>
+<div class="row reviewActions"><button type="button" id="profileBack">Назад</button><button type="button" id="remember" class="primary right">Сохранить в запас</button><button type="button" id="activate">Включить</button></div>
+</section>
+</div><p id="providerNotice" role="status" hidden></p>
+</dialog>
+</body></html>

@@ -1,0 +1,61 @@
+#!/bin/sh
+# Called only after validation and explicit confirmation in the setup UI.
+set -eu
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+exec >/tmp/routes-enable.log 2>&1
+test -s /etc/routes/pending
+test -f /etc/routes/nikki.before
+test "$(uci get nikki.config.enabled)" = 0
+fw4 check
+/etc/init.d/firewall reload
+nft list chain inet fw4 travel_forward | grep -q drop
+nft list chain inet fw4 travel_reservation | grep -q drop
+secret=$(head -c 48 /dev/urandom | sha256sum | cut -d' ' -f1)
+test "${#secret}" -eq 64
+uci batch <<EOF
+set nikki.config.profile='file:Travel.yaml'
+set nikki.config.enabled='1'
+set nikki.config.start_delay='5'
+set nikki.config.test_profile='1'
+set nikki.procd.env_go_mem_limit='170MiB'
+set nikki.procd.env_go_max_procs='2'
+set nikki.proxy.router_proxy='0'
+set nikki.proxy.lan_proxy='1'
+set nikki.proxy.udp_mode='tproxy'
+set nikki.proxy.tcp_mode='redirect'
+set nikki.proxy.ipv4_proxy='1'
+set nikki.proxy.ipv6_proxy='0'
+set nikki.proxy.ipv4_dns_hijack='1'
+set nikki.proxy.ipv6_dns_hijack='1'
+set nikki.proxy.fake_ip_ping_hijack='0'
+set nikki.mixin.api_secret='$secret'
+set nikki.mixin.api_listen='127.0.0.1:9090'
+set nikki.mixin.http_port='0'
+set nikki.mixin.socks_port='0'
+set nikki.mixin.mixed_port='0'
+set nikki.mixin.tun_enabled='0'
+set nikki.mixin.ipv6='0'
+set nikki.mixin.allow_lan='1'
+set nikki.mixin.dns_ipv6='0'
+set nikki.mixin.dns_listen='[::]:1053'
+set nikki.mixin.dns_enabled='1'
+set nikki.mixin.rule='0'
+set nikki.mixin.authentication='0'
+set nikki.@authentication[0].enabled='0'
+EOF
+uci -q delete nikki.mixin.ui_url || true
+uci -q delete nikki.mixin.ui_path || true
+uci -q delete nikki.proxy.bypass_dscp || true
+uci commit nikki
+chmod 600 /etc/config/nikki
+/etc/init.d/nikki enable
+/etc/init.d/nikki restart
+i=0
+until test -f /var/run/nikki/hijacked.flag && nft list chain inet nikki lan_redirect >/dev/null 2>&1; do
+ i=$((i+1)); test "$i" -lt 17 || exit 1; sleep 1
+done
+for s in route-quality travel-uplink; do /etc/init.d/"$s" enable; /etc/init.d/"$s" start; done
+touch /etc/crontabs/root
+grep -q '# cudy-routes$' /etc/crontabs/root || printf '\n17 * * * * /usr/libexec/cudy-routes/refresh >/dev/null 2>&1 # cudy-routes\n' >> /etc/crontabs/root
+/etc/init.d/cron restart

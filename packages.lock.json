@@ -1,0 +1,80 @@
+[
+  {
+    "name": "luci-app-nikki",
+    "url": "https://nikkinikki.pages.dev/openwrt-24.10/aarch64_cortex-a53/nikki/luci-app-nikki_1.27.0-r1_all.ipk",
+    "sha256": "09f85dfdcd4680b31bca426f789d4ef1f5e011a1d216b4d8a17c10cc03dd6bfd",
+    "version": "1.27.0-r1"
+  },
+  {
+    "name": "nikki",
+    "url": "https://nikkinikki.pages.dev/openwrt-24.10/aarch64_cortex-a53/nikki/nikki_2026.12.12-r1_aarch64_cortex-a53.ipk",
+    "sha256": "5e394ed607dd39c45da54de9cd052cc185606479ae6913efd2adc2f56a3f6ae2",
+    "version": "2026.12.12-r1"
+  },
+  {
+    "name": "mihomo-meta",
+    "url": "https://nikkinikki.pages.dev/openwrt-24.10/aarch64_cortex-a53/nikki/mihomo-meta_1.19.35_aarch64_cortex-a53.ipk",
+    "sha256": "a92cd977534bdd67af9d13286737e3d91dce24dfc6474ad8a8ee6c53ca47145a",
+    "version": "1.19.35"
+  },
+  {
+    "name": "kmod-inet-diag",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/targets/mediatek/filogic/kmods/6.6.144-1-43cbcde0affaaf16309bb4ab09799e9a/kmod-inet-diag_6.6.144-r1_aarch64_cortex-a53.ipk",
+    "sha256": "aea963b0bf3e21d26e90bdb59022cea4ea2c9331578ffcccd185600ae98c6d8e",
+    "version": "6.6.144-r1"
+  },
+  {
+    "name": "ip-full",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/packages/aarch64_cortex-a53/base/ip-full_6.11.0-r1_aarch64_cortex-a53.ipk",
+    "sha256": "13da5b808e0ab7087be4fbb9e8616206280e04f6ffe33af5cc85ae445a00cd67",
+    "version": "6.11.0-r1"
+  },
+  {
+    "name": "libbpf1",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/packages/aarch64_cortex-a53/base/libbpf1_1.5.0-r1_aarch64_cortex-a53.ipk",
+    "sha256": "007211e8c9f0d9f09fb59824623705a0bbab3f65dfda89fdee0a8c47c5acd465",
+    "version": "1.5.0-r1"
+  },
+  {
+    "name": "libelf1",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/packages/aarch64_cortex-a53/base/libelf1_0.192-r1_aarch64_cortex-a53.ipk",
+    "sha256": "a480454a1cd5ed5f308d65d4ba962abde70e9aaf62e1d3e79970b442e47d9d77",
+    "version": "0.192-r1"
+  },
+  {
+    "name": "kmod-dummy",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/targets/mediatek/filogic/kmods/6.6.144-1-43cbcde0affaaf16309bb4ab09799e9a/kmod-dummy_6.6.144-r1_aarch64_cortex-a53.ipk",
+    "sha256": "832e04dce821e2ea58e233a25154e1b4e2b59499a2497fd1c02adadcbb96bf3e",
+    "version": "6.6.144-r1"
+  },
+  {
+    "name": "kmod-nft-tproxy",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/targets/mediatek/filogic/kmods/6.6.144-1-43cbcde0affaaf16309bb4ab09799e9a/kmod-nft-tproxy_6.6.144-r1_aarch64_cortex-a53.ipk",
+    "sha256": "616f9c902f407d2cc1ff34951480697d5bd885439107773525a1b8513c1a996a",
+    "version": "6.6.144-r1"
+  },
+  {
+    "name": "kmod-nf-tproxy",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/targets/mediatek/filogic/kmods/6.6.144-1-43cbcde0affaaf16309bb4ab09799e9a/kmod-nf-tproxy_6.6.144-r1_aarch64_cortex-a53.ipk",
+    "sha256": "b623a0762c1a2879cd2b2cf904b78826b3cd69698eb1c2fe8a24f1df8606af02",
+    "version": "6.6.144-r1"
+  },
+  {
+    "name": "kmod-nft-socket",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/targets/mediatek/filogic/kmods/6.6.144-1-43cbcde0affaaf16309bb4ab09799e9a/kmod-nft-socket_6.6.144-r1_aarch64_cortex-a53.ipk",
+    "sha256": "31f598424ce61d250013e433cdd55118c4cc1463a030e18bdd1f7622482ea346",
+    "version": "6.6.144-r1"
+  },
+  {
+    "name": "kmod-nf-socket",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/targets/mediatek/filogic/kmods/6.6.144-1-43cbcde0affaaf16309bb4ab09799e9a/kmod-nf-socket_6.6.144-r1_aarch64_cortex-a53.ipk",
+    "sha256": "4a2a580654957e8292b4775b25bfb44eeb3ec2988d5cc5874c475d8001ee8a4b",
+    "version": "6.6.144-r1"
+  },
+  {
+    "name": "yq",
+    "url": "https://downloads.openwrt.org/releases/24.10.8/packages/aarch64_cortex-a53/packages/yq_4.45.1-r1_aarch64_cortex-a53.ipk",
+    "sha256": "81d9c232f462bc9f4949da53427d2a7e5852acaf474c1d180988f1a76c44b68a",
+    "version": "4.45.1-r1"
+  }
+]

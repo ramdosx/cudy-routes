@@ -1,0 +1,21 @@
+{
+  "supa": {
+    "url": "https://github.com/supacode-org/supa-cudy/releases/download/v0.5.0/openwrt-24.10.8-supacudy-mediatek-filogic-cudy_tr3000-256mb-v1-squashfs-sysupgrade.bin",
+    "sha256": "cea424639ae89509c2be1e7a925dc267163468188ff50ddb13ac9130150ae9eb",
+    "target": "openwrt-24.10.8-supacudy-mediatek-filogic-cudy_tr3000-256mb-v1-squashfs-sysupgrade.bin"
+  },
+  "transition": {
+    "url": "https://www.cudy.com/cdn/shop/files/DTS_and_intermediate_firmware_b766f42b-5e1c-4ad5-85b2-53990a85a956.zip?v=9640780418167355303",
+    "sha256": "f22e86e4d169572f9d5ad5aaf7e0109c31ae539a12373653bed5aeda42a5c206",
+    "member": "cudy_tr3000-256mb-v1-sysupgrade.bin",
+    "image_sha256": "702d8a0019f50d81565bf2b7d0eecd1ca4e1720937b1f8340bd4be77c79a2552",
+    "target": "cudy_tr3000-256mb-v1-sysupgrade.bin"
+  },
+  "recovery": {
+    "url": "https://alicdn.cudycloud.com/device/upgrade/m_upgrade_TR3000_256MB_Flash-R103-2.5.46-20261228-093230-sysupgrade_1493.zip",
+    "sha256": "e7189c14b42f4d00b796c9dda67af0cc9d718e7ea424aaf3d5cbb1de5ca4503f",
+    "member": "TR3000_256MB_Flash-R103-2.5.46-20261228-093230-sysupgrade.bin",
+    "image_sha256": "9977dcefe3f7ddd127fa72907315b6d80098c1053a83ba3f891b882b7f39a6b6",
+    "target": "recovery.bin"
+  }
+}

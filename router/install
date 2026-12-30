@@ -1,0 +1,53 @@
+#!/bin/sh
+# Run from the extracted bundle on a fresh, provisioned Supa Cudy.
+set -eu
+umask 077
+cd "$(dirname "$0")"
+fail() { echo "$1" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || fail "Root required"
+[ "$(cat /tmp/sysinfo/board_name)" = cudy,tr3000-256mb-v1 ] || fail "Unsupported board"
+[ "$(cat /etc/supacudy_version)" = 0.5.0-r1 ] || fail "Expected Supa Cudy 0.5.0"
+[ "$(uname -m)" = aarch64 ] || fail "Wrong architecture"
+[ "$(uci -q get network.lan.ipaddr)" = 192.168.200.1 ] || fail "Default LAN required"
+[ "$(uci -q get network.lan.netmask)" = 255.255.255.0 ] || fail "Expected a /24 LAN"
+[ "$(uci -q get firewall.supacudy_wan_ssh.enabled)" = 0 ] || fail "Disable WAN administration"
+[ -x /www/cgi-bin/supacudy-login ] || fail "Missing login handler"
+[ -z "$(uci changes)" ] || fail "Review uncommitted changes first"
+opkg list-installed | grep -Fqx 'kernel - 6.6.144~43cbcde0affaaf16309bb4ab09799e9a-r1' || fail "Kernel ABI mismatch"
+[ "$(df -k /overlay | awk 'END {print $4}')" -gt 87040 ] || fail "Insufficient flash"
+for f in /etc/routes /www/routes /www/cgi-bin/routes /usr/libexec/cudy-routes /etc/init.d/route-quality /etc/init.d/travel-uplink /etc/nikki/profiles/Travel.yaml /etc/nikki/run/providers/proxy/nodes.yaml /etc/nftables.d/85-travel.nft /etc/nftables.d/86-routes.nft; do
+ [ ! -e "$f" ] && [ ! -L "$f" ] || fail "Existing installation or file conflict"
+done
+sha256sum -c SHA256SUMS >/dev/null || fail "Damaged bundle"
+if [ -d packages ]; then
+ [ ! -f /etc/config/nikki ] || fail "Use the panel-only bundle with existing, unused Nikki packages"
+ opkg --noaction install ./packages/*.ipk || fail "Package simulation failed"
+else
+ opkg list-installed | grep -Fqx 'nikki - 2026.12.12-r1' || fail "Nikki package mismatch"
+ opkg list-installed | grep -Fqx 'mihomo-meta - 1.19.35' || fail "Mihomo package mismatch"
+ [ "$(uci -q get nikki.config.enabled)" = 0 ] || fail "Existing Nikki configuration"
+fi
+case "${1:-check}" in
+ check) echo "Preflight passed. No installation performed."; exit 0;;
+ install) ;;
+ *) fail "Use check or install";;
+esac
+[ ! -d packages ] || opkg install ./packages/*.ipk
+[ "$(uci -q get nikki.config.enabled)" = 0 ] || fail "Nikki must be disabled"
+[ ! -e /var/run/nikki/started.flag ] || fail "Nikki already running"
+for tool in yq mihomo fw4 nft flock ubus; do command -v "$tool" >/dev/null || fail "Missing dependency"; done
+lib=/usr/libexec/cudy-routes
+mkdir -p "$lib" /etc/nikki/profiles /etc/nikki/run/providers/proxy /etc/routes /www/routes
+cp -p /etc/config/nikki /etc/routes/nikki.before
+chmod 600 /etc/routes/nikki.before
+cp enable disable refresh uplink-watch guard.nft "$lib/"
+chmod 700 "$lib"/*
+cp route-quality travel-uplink /etc/init.d/
+chmod 755 /etc/init.d/route-quality /etc/init.d/travel-uplink
+cp web/* /www/routes/
+chmod 755 /www/routes
+chmod 644 /www/routes/*
+head -c 32 /dev/urandom > /etc/routes/pending
+cp routes /www/cgi-bin/routes
+chmod 755 /www/cgi-bin/routes
+echo "Open https://192.168.200.1/routes/ from a DHCP client on the trusted LAN."

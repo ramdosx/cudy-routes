@@ -1,12 +1,12 @@
 # Using Cudy Routes
 
-Open [the local panel](https://192.168.200.1/routes/) while connected to this router. The UI is in Russian. The English guide below follows each control by its position and function.
+Replace `<router-ip>` with the [gateway assigned by your Cudy](INSTALL.md#find-your-router-address). Open `https://<router-ip>/routes/` while connected to this router. The UI is in Russian. The English guide below follows each control by its position and function.
 
 | Task | Where to go |
 | --- | --- |
-| Manage uplinks, wireless credentials and the ISP | [Supa Cudy](https://192.168.200.1/supacudy/) |
-| Pick countries, edit rules or add providers | [Cudy Routes](https://192.168.200.1/routes/) |
-| Diagnose services or inspect Nikki | [LuCI](https://192.168.200.1/cgi-bin/luci/) |
+| Manage uplinks, wireless credentials and the ISP | `https://<router-ip>/supacudy/` |
+| Pick countries, edit rules or add providers | `https://<router-ip>/routes/` |
+| Diagnose services or inspect Nikki | `https://<router-ip>/cgi-bin/luci/` |
 
 ## Devices and routing
 

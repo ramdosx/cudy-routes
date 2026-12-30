@@ -220,7 +220,7 @@ func compile(base M, p Prefs) M {
 		if m == "" {
 			dev = Device{Categories: true}
 			group = "Travel"
-			source = "(SRC-IP-CIDR,192.168.200.0/24),(NOT,((SRC-IP-CIDR," + host + "/32)))"
+			source = "(SRC-IP-CIDR," + lanPrefix.String() + "),(NOT,((SRC-IP-CIDR," + host + "/32)))"
 		} else if m != p.Primary {
 			var obj M
 			decode(encode(template), &obj)

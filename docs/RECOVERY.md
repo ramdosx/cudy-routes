@@ -1,10 +1,10 @@
 # Recovery and rollback
 
-Prepare recovery **before** the first firmware change. Keep a working wired adapter, verified stock image, configuration export, local instructions and separate internet access. Firmware recovery, configuration restoration and disabling routing are different operations.
+Prepare recovery **before** the first firmware change. Set `LAN_IF` to the [wired interface connected to the router](INSTALL.md#find-your-router-address). Keep a working wired adapter, verified stock image, configuration export, local instructions and separate internet access. Firmware recovery, configuration restoration and disabling routing are different operations.
 
 ## The router boots and SSH works
 
-1. Confirm the wired gateway and host identity. Run `python3 scripts/router.py status` if the public kit was activated. A failure identifies a check to investigate. Check the service status, current clock, DNS and the upstream independently.
+1. Confirm the wired gateway and host identity. Run `python3 scripts/router.py status --interface "$LAN_IF"` if the public kit was activated. A failure identifies a check to investigate. Check the service status, current clock, DNS and the upstream independently.
 2. If an external Nikki edit triggered a profile conflict, save a private backup before reconciling it. Avoid overwriting a changed profile or deleting its hash. If the subscription is offline, select a valid saved profile in the panel.
 3. During the first activation, ordinary failures trigger restoration of the previous Nikki configuration. Power loss and process termination can interrupt this. If the panel reports rollback failure, inspect the actual state before proceeding. Do not publish logs, configuration or partition images.
 4. To deliberately restore ordinary **direct internet without VPN protection**, obtain the owner's permission. From a wired computer use an authenticated root SSH session on this router.
@@ -17,7 +17,7 @@ This stops both monitors and Nikki, removes the kit's cron job and forwarding gu
 
 ## The management page disappeared after flashing
 
-Keep power stable. Give the router time to finish. Check the cable on LAN 1G, the DHCP lease and which interface reaches the gateway. The expected transitions are the original gateway, `192.168.1.1` and `192.168.200.1`. Temporarily isolate any other network using the same prefix. If a new SSH key appears, verify why it changed. Never suppress host verification globally.
+Keep power stable. Give the router time to finish. Check the cable on LAN 1G, the DHCP lease and which interface reaches the gateway. The gateway can change at every stage. Read the current wired DHCP lease. Example addresses in this guide are for orientation only. Temporarily isolate any other network using the same prefix. If a new SSH key appears, verify why it changed. Never suppress host verification globally.
 
 ## Stock recovery over isolated TFTP
 

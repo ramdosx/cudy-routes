@@ -8,8 +8,10 @@ fail() { echo "$1" >&2; exit 1; }
 [ "$(cat /tmp/sysinfo/board_name)" = cudy,tr3000-256mb-v1 ] || fail "Unsupported board"
 [ "$(cat /etc/supacudy_version)" = 0.5.0-r1 ] || fail "Expected Supa Cudy 0.5.0"
 [ "$(uname -m)" = aarch64 ] || fail "Wrong architecture"
-[ "$(uci -q get network.lan.ipaddr)" = 192.168.200.1 ] || fail "Default LAN required"
-[ "$(uci -q get network.lan.netmask)" = 255.255.255.0 ] || fail "Expected a /24 LAN"
+lan=$(ubus call network.interface.lan status)
+ip=$(printf '%s' "$lan" | jsonfilter -e '@["ipv4-address"][0].address')
+[ -n "$ip" ] && [ "$(printf '%s' "$lan" | jsonfilter -e '@.l3_device')" = br-lan ] || fail "Expected a bridged LAN"
+[ -z "$(printf '%s' "$lan" | jsonfilter -e '@["ipv4-address"][1].address' || true)" ] || fail "Multiple LAN addresses"
 [ "$(uci -q get firewall.supacudy_wan_ssh.enabled)" = 0 ] || fail "Disable WAN administration"
 [ -x /www/cgi-bin/supacudy-login ] || fail "Missing login handler"
 [ -z "$(uci changes)" ] || fail "Review uncommitted changes first"
@@ -50,4 +52,4 @@ chmod 644 /www/routes/*
 head -c 32 /dev/urandom > /etc/routes/pending
 cp routes /www/cgi-bin/routes
 chmod 755 /www/cgi-bin/routes
-echo "Open https://192.168.200.1/routes/ from a DHCP client on the trusted LAN."
+echo "Open https://$ip/routes/ from a DHCP client on the trusted LAN."

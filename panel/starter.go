@@ -59,7 +59,7 @@ func firstRun(req Request) any {
 	must(e == nil, "lock")
 	defer lock.Close()
 	must(syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) == nil, "lock")
-	version := sum(read(root + "pending"))
+	version := sum(append(read(root+"pending"), []byte(host+" "+lanPrefix.String())...))
 	if req.Action == "list" {
 		return M{"Setup": true, "Version": version}
 	}
@@ -128,6 +128,7 @@ func firstRun(req Request) any {
 	}()
 	source := next.Entry
 	files := map[string][]byte{
+		root + "lan":       []byte(host + " " + lanPrefix.String() + "\n"),
 		root + "base.json": encode(next.Base), config: encode(next.Plan), profile: encode(doc), labelPath: encode(next.Content.Labels), feedPath: encode(next.Content.Data), providerFile(source.ID): encode(next),
 		catalogPath: encode(Catalog{source.ID, []ProviderEntry{source}}), firewall: guard(next.Plan),
 		tripGuard: append(read("/usr/libexec/cudy-routes/guard.nft"), []byte(fmt.Sprintf("\nchain travel_reservation {\n type filter hook prerouting priority -152; policy accept;\n iifname \"br-lan\" ip saddr %s ether saddr != %s counter drop\n}\n", ip, mac))...),

@@ -2,6 +2,8 @@
 """SSH helper for a directly attached TR3000-256 v1. Never writes raw flash."""
 import argparse
 import hashlib
+import ipaddress
+import sys
 import os
 import re
 import shlex
@@ -20,12 +22,37 @@ def ensure(condition, message):
         raise SystemExit(message)
 
 
+def private_host(value):
+    try:
+        a = ipaddress.IPv4Address(value)
+    except ValueError:
+        raise SystemExit("Specify a private IPv4 address")
+    if not any(a in ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")):
+        raise SystemExit("Only RFC 1918 router addresses are accepted")
+    return str(a)
+
+
+def find_gateway(interface):
+    ensure(re.fullmatch(r"[A-Za-z0-9_.:-]+", interface) and not interface.startswith("-"),
+           "Invalid interface")
+    if sys.platform == "darwin":
+        ip = subprocess.check_output(["/usr/sbin/ipconfig", "getoption", interface, "router"], text=True).strip()
+    elif sys.platform.startswith("linux"):
+        routes = subprocess.check_output(["ip", "-4", "route", "show", "default", "dev", interface], text=True)
+        found = re.findall(r"^default via ([0-9.]+) ", routes, re.M)
+        ensure(len(found) == 1, "Expected one gateway for the specified interface")
+        ip = found[0]
+    else:
+        raise SystemExit("Pass --host with the verified wired gateway")
+    return private_host(ip)
+
+
 def ssh(command, data=None, stream=None):
     # Dedicated host records avoid silently replacing trust for another router.
     options = ["ssh", "-T", "-o", "ConnectTimeout=8", "-o", "StrictHostKeyChecking=ask",
-               "-o", "UserKnownHostsFile=" + str(WORK / "known_hosts"),
+               "-o", "UserKnownHostsFile=" + str(WORK / ("known_hosts-" + stage)),
                "-o", "ControlMaster=auto", "-o", "ControlPersist=90",
-               "-o", "ControlPath=" + str(WORK / "ssh-%h"), "root@" + address]
+               "-o", "ControlPath=" + str(WORK / ("ssh-" + stage + "-%h")), "root@" + address]
     result = subprocess.run(options + ["set -eu; umask 077; " + command], input=data,
                             stdout=stream or subprocess.PIPE, check=True)
     return result.stdout
@@ -39,7 +66,9 @@ def inspect():
     ensure([(int(n), name.lower(), int(size, 16)) for n, size, name in entries] ==
            [(i, name.lower(), size) for i, (name, size) in enumerate(SIZES)],
            "Unexpected MTD layout. Stop.")
-    if address == "192.168.200.1":
+    if stage == "supa":
+        live = ssh('ubus call network.interface.lan status | jsonfilter -e \'@["ipv4-address"][0].address\'').decode().strip()
+        ensure(live == address, "SSH target differs from the LAN address")
         ensure(ssh("cat /etc/supacudy_version").strip() == b"0.5.0-r1", "Wrong Supa version")
     else:
         ensure(ssh('test ! -f /etc/supacudy_version; . /etc/openwrt_release; echo "$DISTRIB_RELEASE"')
@@ -138,11 +167,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["backup", "validate-supa", "check", "install", "status"])
     parser.add_argument("--panel-only", action="store_true")
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--interface", help="Direct wired interface to the router, e.g. en5 or eth0")
+    target.add_argument("--host", help="Verified LAN IPv4 address for this stage")
     options = parser.parse_args()
     WORK.mkdir(exist_ok=True, mode=0o700)
     ensure(not WORK.is_symlink() and WORK.stat().st_mode & 0o077 == 0 and WORK.stat().st_uid == os.getuid(),
            "Unsafe private working directory")
-    address = "192.168.1.1" if options.command in ("backup", "validate-supa") else "192.168.200.1"
+    stage = "transition" if options.command in ("backup", "validate-supa") else "supa"
+    address = private_host(options.host) if options.host else find_gateway(options.interface)
+    print("Checking target for", stage, address, flush=True)
     if options.command == "backup":
         backup()
     elif options.command == "validate-supa":

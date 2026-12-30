@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"os"
 	"os/exec"
@@ -25,7 +24,6 @@ const runtimeFile = "/etc/nikki/run/config.yaml"
 const secretPath = "/etc/config/nikki"
 const firewall = "/etc/nftables.d/86-routes.nft"
 const config = root + "devices.json"
-const host = "192.168.200.1"
 
 var secret string
 var client = &http.Client{Timeout: 9 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -52,10 +50,6 @@ func get(name string, args ...string) []byte {
 func uci(k string) string { return strings.TrimSpace(string(get("/sbin/uci", "-q", "get", k))) }
 func ubus(method string, args M, obj any) {
 	decode(get("/bin/ubus", "call", "supacudy", method, string(encode(args))), obj)
-}
-func localIP(ip string) bool {
-	a, e := netip.ParseAddr(ip)
-	return e == nil && a.Is4() && strings.HasPrefix(ip, "192.168.200.") && a.As4()[3] > 1 && a.As4()[3] < 255
 }
 func authorized(token string) bool {
 	if !regexp.MustCompile("^[0-9a-f]{32}$").MatchString(token) || token == strings.Repeat("0", 32) {
@@ -209,9 +203,10 @@ func snapshot(p Prefs, base M) Snapshot {
 }
 func handle() any {
 	must(os.Getenv("REQUEST_METHOD") == "POST" && os.Getenv("CONTENT_TYPE") == "application/json", "request")
+	readLAN()
 	must(localIP(os.Getenv("REMOTE_ADDR")) && os.Getenv("SERVER_PORT") == "443" && os.Getenv("HTTPS") == "on", "lan")
 	h := os.Getenv("HTTP_HOST")
-	must((h == host || h == host+":443") && os.Getenv("HTTP_ORIGIN") == "https://"+host, "origin")
+	must(validOrigin(h, os.Getenv("HTTP_ORIGIN")), "origin")
 	var req Request
 	b, e := io.ReadAll(io.LimitReader(os.Stdin, 48001))
 	must(e == nil && len(b) < 48001 && json.Unmarshal(b, &req) == nil, "request")
@@ -285,10 +280,12 @@ func handle() any {
 func main() {
 	syscall.Umask(0077)
 	if os.Getenv("REQUEST_METHOD") == "" && len(os.Args) == 2 && os.Args[1] == "--refresh-provider" {
+		readLAN()
 		refreshProvider()
 		return
 	}
 	if os.Getenv("REQUEST_METHOD") == "" && os.Geteuid() == 0 && len(os.Args) == 2 && os.Args[1] == "--quality" {
+		readLAN()
 		runQuality()
 		return
 	}

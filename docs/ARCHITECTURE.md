@@ -2,7 +2,7 @@
 
 ## Runtime
 
-The system targets the stock Supa Cudy LAN (`192.168.200.1/24`), a trusted management client and the pinned Nikki package set. It assumes the built-in login CGI, ubus client and reservation methods, uhttpd, firewall4 and the expected Nikki UCI keys. Changing the LAN or copying the kit to another OpenWrt device requires a port.
+The system targets a single bridged LAN with a private IPv4 gateway, a trusted management client and the pinned Nikki package set. It assumes the built-in login CGI, ubus client and reservation methods, uhttpd, firewall4 and the expected Nikki UCI keys. The CGI reads the actual address and mask from ubus. The Host header and HTTPS Origin must match the router. The initial LAN prefix is recorded on first activation. An address change after installation requires a deliberate migration of reservations and generated rules. The panel blocks stale configuration writes. Porting to other boards requires additional work.
 
 | Component | Location | Responsibility |
 | --- | --- | --- |

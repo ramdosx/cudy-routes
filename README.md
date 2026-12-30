@@ -14,10 +14,14 @@ Choose a VPN server for each device on a Cudy TR3000-256. Give a laptop its own 
 | Starting point on the reference unit | Factory 2.4.21, then the Cudy intermediate OpenWrt 23.05 image |
 | Target | [Supa Cudy 0.5.0](https://github.com/supacode-org/supa-cudy/releases/tag/v0.5.0), OpenWrt 24.10.8 |
 | Routing software | [Nikki 1.27.0 release](https://github.com/nikkinikki-org/OpenWrt-nikki/releases/tag/v1.27.0), Mihomo 1.19.35 |
-| Local address | [https://192.168.200.1/routes/](https://192.168.200.1/routes/) on the default LAN |
+| Local address | `https://<router-ip>/routes/` using the actual LAN gateway |
 | Interface | Russian UI with an English [control guide](docs/USAGE.md) |
 
 **Stop if you have the 128 MB version, GL-MT3000, or a different board.** Cudy reports a flash change affecting some production batches. Confirm the correct intermediate image for your specific unit before writing anything. A matching case, retail name or checksum alone is insufficient. See [Cudy's hardware warning](https://www.cudy.com/blogs/faq/openwrt-software-download).
+
+## Which IP address should I use?
+
+Connect the computer directly to **LAN 1G** on the Cudy. A built-in Ethernet port or a USB Ethernet adapter works. No second router is required. Read the gateway from this wired connection again after each firmware change. For example, a gateway of `192.168.200.1` gives `https://192.168.200.1/routes/`. A gateway of `10.42.9.254` gives `https://10.42.9.254/routes/`. The installer never renumbers your LAN. [Find the address on your computer](docs/INSTALL.md#find-your-router-address).
 
 ## How it works
 

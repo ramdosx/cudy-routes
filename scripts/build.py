@@ -2,6 +2,7 @@
 """Reproducible staging on a development computer. No router access."""
 import argparse
 import base64
+import gzip
 import hashlib
 import io
 import json
@@ -90,7 +91,7 @@ def build(path, packages):
             manifest += hashlib.sha256(f.read_bytes()).hexdigest() + "  " + str(f.relative_to(path)) + "\n"
     (path / "SHA256SUMS").write_text(manifest)
     dest = ROOT / ("cudy-routes-full.tar.gz" if packages else "cudy-routes.tar.gz")
-    with tarfile.open(dest, "w:gz", format=tarfile.USTAR_FORMAT) as archive:
+    with dest.open("wb") as file, gzip.GzipFile(filename="", fileobj=file, mode="wb", mtime=0) as stream, tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as archive:
         for f in sorted(path.rglob("*")):
             if f.is_file():
                 info = tarfile.TarInfo(str(f.relative_to(path)))
